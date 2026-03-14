@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHostel - Send Notifications</title>
+    <style>
+        /* Reusing the same base styles as before */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #3f51b5;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+        }
+
+        .header-title .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 20px 0;
+            border-right: 1px solid #eee;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .sidebar-menu .active {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            color: #3f51b5;
+        }
+
+        .notification-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .notification-form {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .notification-type {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .type-option {
+            flex: 1;
+            text-align: center;
+        }
+
+        .type-radio {
+            display: none;
+        }
+
+        .type-label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .type-radio:checked + .type-label {
+            border-color: #3f51b5;
+            background-color: #f0f2ff;
+        }
+
+        .type-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .type-radio:checked + .type-label .type-icon {
+            color: #3f51b5;
+        }
+
+        .type-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .target-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .target-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .target-checkbox {
+            width: 18px;
+            height: 18px;
+        }
+
+        .emergency-alert {
+            background-color: #fff5f5;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emergency-icon {
+            color: #f44336;
+            font-size: 20px;
+        }
+
+        .submit-btn {
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background-color: #303f9f;
+        }
+
+        .preview-btn {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 15px;
+        }
+
+        .preview-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .schedule-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .schedule-option {
+            flex: 1;
+        }
+
+        .schedule-radio {
+            display: none;
+        }
+
+        .schedule-label {
+            display: block;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .schedule-radio:checked + .schedule-label {
+            border-color: #3f51b5;
+            background-color: #f0f2ff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+
+            .sidebar-menu li {
+                flex-shrink: 0;
+                margin-bottom: 0;
+                margin-right: 5px;
+            }
+
+            .sidebar-menu a {
+                padding: 10px 15px;
+                border-radius: 5px;
+            }
+
+            .sidebar-menu a:hover, .sidebar-menu .active {
+                border-left: none;
+                background-color: #3f51b5;
+                color: white;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .notification-type {
+                flex-direction: column;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .preview-btn {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">
+            <a href="dashboard.html" class="back-btn">←</a>
+            <h1>SmartHostel</h1>
+        </div>
+        <div class="user-profile">
+            <img src="https://via.placeholder.com/150" alt="Profile Picture">
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="admindashboard.html"><i class="icon">🏠</i> Dashboard</a></li>
+                <li><a href="adminsendnotification.html" class="active"><i class="icon">📢</i> Send Notifications</a></li>
+                <li><a href="adminmanagestudents.html"><i class="icon">👥</i> Manage Students</a></li>
+                <li><a href="visitor-approvals.html"><i class="icon">👤</i> Visitor Approvals</a></li>
+                <li><a href="maintenance-requests.html"><i class="icon">🛠️</i> Maintenance</a></li>
+                <li><a href="mess-management.html"><i class="icon">🍽️</i> Mess Management</a></li>
+                <li><a href="reports.html"><i class="icon">📊</i> Reports</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h2 class="page-title">Send Notification</h2>
+            </div>
+
+            <div class="notification-container">
+                <form class="notification-form">
+                    <div class="form-group">
+                        <label>Notification Type</label>
+                        <div class="notification-type">
+                            <div class="type-option">
+                                <input type="radio" id="type-general" name="notification-type" value="general" class="type-radio" checked>
+                                <label for="type-general" class="type-label">
+                                    <div class="type-icon">📢</div>
+                                    <div class="type-name">General</div>
+                                </label>
+                            </div>
+                            <div class="type-option">
+                                <input type="radio" id="type-emergency" name="notification-type" value="emergency" class="type-radio">
+                                <label for="type-emergency" class="type-label">
+                                    <div class="type-icon">🚨</div>
+                                    <div class="type-name">Emergency</div>
+                                </label>
+                            </div>
+                            <div class="type-option">
+                                <input type="radio" id="type-mess" name="notification-type" value="mess" class="type-radio">
+                                <label for="type-mess" class="type-label">
+                                    <div class="type-icon">🍽️</div>
+                                    <div class="type-name">Mess</div>
+                                </label>
+                            </div>
+                            <div class="type-option">
+                                <input type="radio" id="type-maintenance" name="notification-type" value="maintenance" class="type-radio">
+                                <label for="type-maintenance" class="type-label">
+                                    <div class="type-icon">🛠️</div>
+                                    <div class="type-name">Maintenance</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notification-title">Title</label>
+                        <input type="text" id="notification-title" placeholder="Enter notification title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notification-message">Message</label>
+                        <textarea id="notification-message" placeholder="Enter detailed message..." required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Target Audience</label>
+                            <select id="target-audience" required>
+                                <option value="all">All Students</option>
+                                <option value="boys">Boys Hostel Only</option>
+                                <option value="girls">Girls Hostel Only</option>
+                                <option value="specific">Specific Building/Floor</option>
+                                <option value="year">By Year of Study</option>
+                            </select>
+
+                            <div class="target-options" id="specific-options" style="display: none;">
+                                <div class="target-option">
+                                    <input type="checkbox" id="building-a" class="target-checkbox">
+                                    <label for="building-a">A Building</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="building-b" class="target-checkbox">
+                                    <label for="building-b">B Building</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="building-c" class="target-checkbox">
+                                    <label for="building-c">C Building</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="floor-1" class="target-checkbox">
+                                    <label for="floor-1">1st Floor</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="floor-2" class="target-checkbox">
+                                    <label for="floor-2">2nd Floor</label>
+                                </div>
+                            </div>
+
+                            <div class="target-options" id="year-options" style="display: none;">
+                                <div class="target-option">
+                                    <input type="checkbox" id="year-1" class="target-checkbox">
+                                    <label for="year-1">1st Year</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="year-2" class="target-checkbox">
+                                    <label for="year-2">2nd Year</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="year-3" class="target-checkbox">
+                                    <label for="year-3">3rd Year</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="year-4" class="target-checkbox">
+                                    <label for="year-4">4th Year</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Delivery Method</label>
+                            <div class="target-options">
+                                <div class="target-option">
+                                    <input type="checkbox" id="method-app" class="target-checkbox" checked>
+                                    <label for="method-app">In-App Notification</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="method-email" class="target-checkbox" checked>
+                                    <label for="method-email">Email</label>
+                                </div>
+                                <div class="target-option">
+                                    <input type="checkbox" id="method-sms" class="target-checkbox">
+                                    <label for="method-sms">SMS</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Schedule</label>
+                        <div class="schedule-options">
+                            <div class="schedule-option">
+                                <input type="radio" id="schedule-now" name="schedule" value="now" class="schedule-radio" checked>
+                                <label for="schedule-now" class="schedule-label">Send Now</label>
+                            </div>
+                            <div class="schedule-option">
+                                <input type="radio" id="schedule-later" name="schedule" value="later" class="schedule-radio">
+                                <label for="schedule-later" class="schedule-label">Schedule for Later</label>
+                            </div>
+                        </div>
+
+                        <div id="schedule-datetime" style="display: none; margin-top: 15px;">
+                            <input type="datetime-local" id="notification-datetime" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                    </div>
+
+                    <div id="emergency-section" style="display: none;">
+                        <div class="emergency-alert">
+                            <div class="emergency-icon">⚠️</div>
+                            <div>
+                                <strong>Emergency Alert!</strong> This notification will be sent immediately through all channels 
+                                (including SMS) and cannot be unsent. Please verify all details before sending.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="preview-btn">Preview Notification</button>
+                        <button type="submit" class="submit-btn">
+                            <i class="icon">📢</i> Send Notification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show/hide specific target options based on selection
+        const targetAudience = document.getElementById('target-audience');
+        const specificOptions = document.getElementById('specific-options');
+        const yearOptions = document.getElementById('year-options');
+
+        targetAudience.addEventListener('change', function() {
+            specificOptions.style.display = 'none';
+            yearOptions.style.display = 'none';
+            
+            if (this.value === 'specific') {
+                specificOptions.style.display = 'grid';
+            } else if (this.value === 'year') {
+                yearOptions.style.display = 'grid';
+            }
+        });
+
+        // Show/hide schedule datetime
+        const scheduleNow = document.getElementById('schedule-now');
+        const scheduleLater = document.getElementById('schedule-later');
+        const scheduleDatetime = document.getElementById('schedule-datetime');
+
+        scheduleLater.addEventListener('change', function() {
+            if (this.checked) {
+                scheduleDatetime.style.display = 'block';
+            }
+        });
+
+        scheduleNow.addEventListener('change', function() {
+            if (this.checked) {
+                scheduleDatetime.style.display = 'none';
+            }
+        });
+
+        // Show emergency warning when emergency type is selected
+        const emergencySection = document.getElementById('emergency-section');
+        const typeEmergency = document.getElementById('type-emergency');
+
+        typeEmergency.addEventListener('change', function() {
+            if (this.checked) {
+                emergencySection.style.display = 'block';
+                document.getElementById('method-sms').checked = true;
+            } else {
+                emergencySection.style.display = 'none';
+            }
+        });
+
+        // Form submission
+        document.querySelector('.notification-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Here you would typically submit the form data
+            alert('Notification sent successfully!');
+            this.reset();
+            specificOptions.style.display = 'none';
+            yearOptions.style.display = 'none';
+            emergencySection.style.display = 'none';
+            scheduleDatetime.style.display = 'none';
+            document.getElementById('schedule-now').checked = true;
+        });
+    </script>
+</body>
+</html>

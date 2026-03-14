@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHostel - Mess Menu</title>
+    <style>
+        /* Reusing the same base styles as before */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #3f51b5;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+        }
+
+        .header-title .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 20px 0;
+            border-right: 1px solid #eee;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .sidebar-menu .active {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title {
+            color: #3f51b5;
+        }
+
+        .date-navigation {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .date-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #3f51b5;
+        }
+
+        .current-date {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .mess-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .day-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .day-tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .day-tab.active {
+            color: #3f51b5;
+            border-bottom: 2px solid #3f51b5;
+        }
+
+        .day-tab.today {
+            position: relative;
+        }
+
+        .day-tab.today::after {
+            content: 'Today';
+            position: absolute;
+            top: -8px;
+            right: 5px;
+            background-color: #4caf50;
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        .meal-section {
+            margin-bottom: 25px;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .meal-title {
+            color: #3f51b5;
+            font-size: 18px;
+        }
+
+        .meal-time {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .meal-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .food-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .food-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: #3f51b5;
+            font-size: 18px;
+        }
+
+        .food-info h4 {
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .food-info p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .special-request {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f5f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #3f51b5;
+        }
+
+        .special-request h3 {
+            color: #3f51b5;
+            margin-bottom: 10px;
+        }
+
+        .special-request p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .request-btn {
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .request-btn:hover {
+            background-color: #303f9f;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+
+            .sidebar-menu li {
+                flex-shrink: 0;
+                margin-bottom: 0;
+                margin-right: 5px;
+            }
+
+            .sidebar-menu a {
+                padding: 10px 15px;
+                border-radius: 5px;
+            }
+
+            .sidebar-menu a:hover, .sidebar-menu .active {
+                border-left: none;
+                background-color: #3f51b5;
+                color: white;
+            }
+
+            .meal-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">
+            <a href="dashboard.html" class="back-btn">←</a>
+            <h1>SmartHostel</h1>
+        </div>
+        <div class="user-profile">
+            <img src="https://via.placeholder.com/150" alt="Profile Picture">
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="studentdashboard.html"><i class="icon">🏠</i> Dashboard</a></li>
+                <li><a href="studentsnotificationpage.html"><i class="icon">🔔</i> Notifications</a></li>
+                <li><a href="studentsmessmenu.html" class="active"><i class="icon">🍽️</i> Mess Menu</a></li>
+                <li><a href="studentsmaintenance.html"><i class="icon">🛠️</i> Maintenance</a></li>
+                <li><a href="studentsvisitors.html"><i class="icon">👤</i> Visitors</a></li>
+                <li><a href="studentsfeedback.html"><i class="icon">📝</i> Feedback</a></li>
+                <li><a href="studentssettings.html"><i class="icon">⚙️</i> Settings</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h2 class="page-title">Mess Menu</h2>
+                <div class="date-navigation">
+                    <button class="date-btn">←</button>
+                    <span class="current-date">October 12-18, 2023</span>
+                    <button class="date-btn">→</button>
+                </div>
+            </div>
+
+            <div class="mess-container">
+                <div class="day-tabs">
+                    <div class="day-tab">Sunday</div>
+                    <div class="day-tab">Monday</div>
+                    <div class="day-tab">Tuesday</div>
+                    <div class="day-tab">Wednesday</div>
+                    <div class="day-tab active today">Thursday</div>
+                    <div class="day-tab">Friday</div>
+                    <div class="day-tab">Saturday</div>
+                </div>
+
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <h3 class="meal-title">Breakfast</h3>
+                        <span class="meal-time">7:00 AM - 9:30 AM</span>
+                    </div>
+                    <div class="meal-items">
+                        <div class="food-item">
+                            <div class="food-icon">🍞</div>
+                            <div class="food-info">
+                                <h4>Bread Toast</h4>
+                                <p>With butter and jam</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥣</div>
+                            <div class="food-info">
+                                <h4>Poha</h4>
+                                <p>Flattened rice with peanuts</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">☕</div>
+                            <div class="food-info">
+                                <h4>Tea/Coffee</h4>
+                                <p>Milk tea or black coffee</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <h3 class="meal-title">Lunch</h3>
+                        <span class="meal-time">12:30 PM - 2:30 PM</span>
+                    </div>
+                    <div class="meal-items">
+                        <div class="food-item">
+                            <div class="food-icon">🍚</div>
+                            <div class="food-info">
+                                <h4>Jeera Rice</h4>
+                                <p>Cumin flavored rice</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥘</div>
+                            <div class="food-info">
+                                <h4>Dal Tadka</h4>
+                                <p>Lentils with tempered spices</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥗</div>
+                            <div class="food-info">
+                                <h4>Mix Vegetable</h4>
+                                <p>Seasonal vegetables curry</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥛</div>
+                            <div class="food-info">
+                                <h4>Curd</h4>
+                                <p>Plain yogurt</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <h3 class="meal-title">Dinner</h3>
+                        <span class="meal-time">7:30 PM - 9:30 PM</span>
+                    </div>
+                    <div class="meal-items">
+                        <div class="food-item">
+                            <div class="food-icon">🫓</div>
+                            <div class="food-info">
+                                <h4>Chapati</h4>
+                                <p>Whole wheat flatbread</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥘</div>
+                            <div class="food-info">
+                                <h4>Rajma Masala</h4>
+                                <p>Kidney beans curry</p>
+                            </div>
+                        </div>
+                        <div class="food-item">
+                            <div class="food-icon">🥗</div>
+                            <div class="food-info">
+                                <h4>Aloo Gobhi</h4>
+                                <p>Potato and cauliflower curry</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="special-request">
+                    <h3>Special Meal Request</h3>
+                    <p>Need something different due to dietary restrictions or health reasons? Submit a special meal request at least 24 hours in advance.</p>
+                    <button class="request-btn">Request Special Meal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Day tab switching functionality
+        document.querySelectorAll('.day-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelector('.day-tab.active').classList.remove('active');
+                this.classList.add('active');
+                // Here you would typically load the menu for the selected day
+            });
+        });
+
+        // Date navigation functionality
+        const currentDateEl = document.querySelector('.current-date');
+        const prevBtn = document.querySelectorAll('.date-btn')[0];
+        const nextBtn = document.querySelectorAll('.date-btn')[1];
+        
+        // This would be more dynamic in a real implementation
+        prevBtn.addEventListener('click', () => {
+            currentDateEl.textContent = 'October 5-11, 2023';
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            currentDateEl.textContent = 'October 19-25, 2023';
+        });
+    </script>
+</body>
+</html>

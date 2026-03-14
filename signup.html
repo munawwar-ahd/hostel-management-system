@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHostel - Sign Up</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .signup-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 450px;
+            overflow: hidden;
+        }
+
+        .signup-header {
+            background-color: #3f51b5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .signup-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .signup-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            color: #3f51b5;
+            border-bottom: 3px solid #3f51b5;
+        }
+
+        .signup-form {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #3f51b5;
+            outline: none;
+        }
+
+        .signup-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .signup-btn:hover {
+            background-color: #303f9f;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #3f51b5;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .two-columns {
+            display: flex;
+            gap: 15px;
+        }
+
+        .two-columns .form-group {
+            flex: 1;
+        }
+
+        @media (max-width: 480px) {
+            .signup-container {
+                width: 95%;
+            }
+            
+            .signup-header h1 {
+                font-size: 20px;
+            }
+
+            .two-columns {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <div class="signup-header">
+            <h1>SmartHostel</h1>
+            <p>Create your account</p>
+        </div>
+
+        <div class="toggle-buttons">
+            <button class="toggle-btn active" onclick="showForm('student-form')">Student Sign Up</button>
+            <button class="toggle-btn" onclick="showForm('admin-form')">Admin Sign Up</button>
+        </div>
+
+        <div id="student-form" class="form-container active">
+            <form class="signup-form" action="#">
+                <div class="two-columns">
+                    <div class="form-group">
+                        <label for="student-fname">First Name</label>
+                        <input type="text" id="student-fname" placeholder="First name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-lname">Last Name</label>
+                        <input type="text" id="student-lname" placeholder="Last name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="student-regno">Register Number</label>
+                    <input type="text" id="student-regno" placeholder="Enter your register number" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-email">Email</label>
+                    <input type="email" id="student-email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-phone">Phone Number</label>
+                    <input type="tel" id="student-phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-room">Room Number</label>
+                    <input type="text" id="student-room" placeholder="Enter your room number" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-password">Password</label>
+                    <input type="password" id="student-password" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-confirm-password">Confirm Password</label>
+                    <input type="password" id="student-confirm-password" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="signup-btn">Create Account</button>
+                <div class="login-link">
+                    Already have an account? <a href="login.html">Log in</a>
+                </div>
+            </form>
+        </div>
+
+        <div id="admin-form" class="form-container">
+            <form class="signup-form" action="#">
+                <div class="two-columns">
+                    <div class="form-group">
+                        <label for="admin-fname">First Name</label>
+                        <input type="text" id="admin-fname" placeholder="First name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-lname">Last Name</label>
+                        <input type="text" id="admin-lname" placeholder="Last name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="admin-email">Email</label>
+                    <input type="email" id="admin-email" placeholder="Enter your official email" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-phone">Phone Number</label>
+                    <input type="tel" id="admin-phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-role">Role</label>
+                    <select id="admin-role" required>
+                        <option value="">Select your role</option>
+                        <option value="warden">Warden</option>
+                        <option value="assistant-warden">Assistant Warden</option>
+                        <option value="mess-manager">Mess Manager</option>
+                        <option value="maintenance">Maintenance Incharge</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-confirm-password">Confirm Password</label>
+                    <input type="password" id="admin-confirm-password" placeholder="Confirm your password" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-code">Admin Authorization Code</label>
+                    <input type="password" id="admin-code" placeholder="Enter authorization code" required>
+                </div>
+                <button type="submit" class="signup-btn">Create Admin Account</button>
+                <div class="login-link">
+                    Already have an account? <a href="login.html">Log in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showForm(formId) {
+            // Hide all forms
+            document.querySelectorAll('.form-container').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            // Show selected form
+            document.getElementById(formId).classList.add('active');
+            
+            // Update active button
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>

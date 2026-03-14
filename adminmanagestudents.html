@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHostel - Manage Students</title>
+    <style>
+        /* Reusing the same base styles as before */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #3f51b5;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+        }
+
+        .header-title .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 20px 0;
+            border-right: 1px solid #eee;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .sidebar-menu .active {
+            background-color: #f0f2ff;
+            color: #3f51b5;
+            border-left: 3px solid #3f51b5;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title {
+            color: #3f51b5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #3f51b5;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .students-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0 10px;
+        }
+
+        .search-input i {
+            color: #666;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .students-table th {
+            background-color: #f5f5f5;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .students-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .students-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-inactive {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+
+        .status-pending {
+            background-color: #fff8e1;
+            color: #ffa000;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-icon {
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .action-icon:hover {
+            color: #3f51b5;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .page-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .page-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .page-btn.active {
+            background-color: #3f51b5;
+            color: white;
+            border-color: #3f51b5;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            color: #3f51b5;
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+
+            .sidebar-menu li {
+                flex-shrink: 0;
+                margin-bottom: 0;
+                margin-right: 5px;
+            }
+
+            .sidebar-menu a {
+                padding: 10px 15px;
+                border-radius: 5px;
+            }
+
+            .sidebar-menu a:hover, .sidebar-menu .active {
+                border-left: none;
+                background-color: #3f51b5;
+                color: white;
+            }
+
+            .students-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">
+            <a href="dashboard.html" class="back-btn">←</a>
+            <h1>SmartHostel</h1>
+        </div>
+        <div class="user-profile">
+            <img src="https://via.placeholder.com/150" alt="Profile Picture">
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="admindashboard.html"><i class="icon">🏠</i> Dashboard</a></li>
+                <li><a href="adminsendnotification.html"><i class="icon">📢</i> Send Notifications</a></li>
+                <li><a href="adminmanagestudents.html" class="active"><i class="icon">👥</i> Manage Students</a></li>
+                <li><a href="visitor-approvals.html"><i class="icon">👤</i> Visitor Approvals</a></li>
+                <li><a href="maintenance-requests.html"><i class="icon">🛠️</i> Maintenance</a></li>
+                <li><a href="mess-management.html"><i class="icon">🍽️</i> Mess Management</a></li>
+                <li><a href="reports.html"><i class="icon">📊</i> Reports</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h2 class="page-title">Manage Students</h2>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary">
+                        <i class="icon">📄</i> Export
+                    </button>
+                    <button class="btn btn-primary" id="addStudentBtn">
+                        <i class="icon">+</i> Add Student
+                    </button>
+                </div>
+            </div>
+
+            <div class="students-container">
+                <div class="search-filter">
+                    <div class="search-group">
+                        <label>Search Students</label>
+                        <div class="search-input">
+                            <i class="icon">🔍</i>
+                            <input type="text" placeholder="Search by name, ID, or room...">
+                        </div>
+                    </div>
+                    <div class="search-group">
+                        <label>Building</label>
+                        <select class="filter-select">
+                            <option value="">All Buildings</option>
+                            <option value="A">A Building</option>
+                            <option value="B">B Building</option>
+                            <option value="C">C Building</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label>Status</label>
+                        <select class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="students-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Register No.</th>
+                            <th>Room</th>
+                            <th>Department</th>
+                            <th>Year</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="https://via.placeholder.com/150" alt="Student" class="student-avatar">
+                                    <span>Rahul Sharma</span>
+                                </div>
+                            </td>
+                            <td>CS20210045</td>
+                            <td>B-204</td>
+                            <td>Computer Science</td>
+                            <td>3rd Year</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <div class="action-icons">
+                                    <i class="icon action-icon" title="View">👁️</i>
+                                    <i class="icon action-icon" title="Edit">✏️</i>
+                                    <i class="icon action-icon" title="Deactivate">🚫</i>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="https://via.placeholder.com/150" alt="Student" class="student-avatar">
+                                    <span>Priya Patel</span>
+                                </div>
+                            </td>
+                            <td>EC20210123</td>
+                            <td>A-105</td>
+                            <td>Electronics</td>
+                            <td>2nd Year</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <div class="action-icons">
+                                    <i class="icon action-icon" title="View">👁️</i>
+                                    <i class="icon action-icon" title="Edit">✏️</i>
+                                    <i class="icon action-icon" title="Deactivate">🚫</i>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="https://via.placeholder.com/150" alt="Student" class="student-avatar">
+                                    <span>Vikram Singh</span>
+                                </div>
+                            </td>
+                            <td>ME20210089</td>
+                            <td>C-312</td>
+                            <td>Mechanical</td>
+                            <td>4th Year</td>
+                            <td><span class="status-badge status-inactive">Inactive</span></td>
+                            <td>
+                                <div class="action-icons">
+                                    <i class="icon action-icon" title="View">👁️</i>
+                                    <i class="icon action-icon" title="Edit">✏️</i>
+                                    <i class="icon action-icon" title="Activate">✅</i>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="https://via.placeholder.com/150" alt="Student" class="student-avatar">
+                                    <span>Ananya Gupta</span>
+                                </div>
+                            </td>
+                            <td>CS20210156</td>
+                            <td>A-208</td>
+                            <td>Computer Science</td>
+                            <td>1st Year</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>
+                                <div class="action-icons">
+                                    <i class="icon action-icon" title="View">👁️</i>
+                                    <i class="icon action-icon" title="Approve">👍</i>
+                                    <i class="icon action-icon" title="Reject">👎</i>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="https://via.placeholder.com/150" alt="Student" class="student-avatar">
+                                    <span>Arjun Kumar</span>
+                                </div>
+                            </td>
+                            <td>EE20210067</td>
+                            <td>B-115</td>
+                            <td>Electrical</td>
+                            <td>2nd Year</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <div class="action-icons">
+                                    <i class="icon action-icon" title="View">👁️</i>
+                                    <i class="icon action-icon" title="Edit">✏️</i>
+                                    <i class="icon action-icon" title="Deactivate">🚫</i>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <div class="page-info">Showing 1 to 5 of 142 students</div>
+                    <div class="page-controls">
+                        <button class="page-btn" disabled>Previous</button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn">...</button>
+                        <button class="page-btn">29</button>
+                        <button class="page-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Student</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first-name">First Name</label>
+                            <input type="text" id="first-name" placeholder="Enter first name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="last-name">Last Name</label>
+                            <input type="text" id="last-name" placeholder="Enter last name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register-no">Register Number</label>
+                            <input type="text" id="register-no" placeholder="Enter register number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="room-no">Room Number</label>
+                            <input type="text" id="room-no" placeholder="Enter room number" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <select id="department" required>
+                                <option value="">Select department</option>
+                                <option value="CS">Computer Science</option>
+                                <option value="EC">Electronics</option>
+                                <option value="ME">Mechanical</option>
+                                <option value="EE">Electrical</option>
+                                <option value="CE">Civil</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="year">Year</label>
+                            <select id="year" required>
+                                <option value="">Select year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="Enter phone number" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address" placeholder="Enter permanent address"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Photo</label>
+                        <input type="file" id="student-photo" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveBtn">Save Student</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        const modal = document.getElementById('studentModal');
+        const openBtn = document.getElementById('addStudentBtn');
+        const closeBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        openBtn.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Form submission
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            // Here you would typically validate and submit the form
+            alert('Student added successfully!');
+            modal.style.display = 'none';
+            document.getElementById('studentForm').reset();
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-input input');
+        searchInput.addEventListener('input', function() {
+            // Here you would typically filter the student list
+            console.log('Searching for:', this.value);
+        });
+
+        // Filter functionality
+        const buildingFilter = document.querySelectorAll('.filter-select')[0];
+        const statusFilter = document.querySelectorAll('.filter-select')[1];
+
+        buildingFilter.addEventListener('change', function() {
+            console.log('Building filter:', this.value);
+        });
+
+        statusFilter.addEventListener('change', function() {
+            console.log('Status filter:', this.value);
+        });
+
+        // Pagination
+        const pageBtns = document.querySelectorAll('.page-btn');
+        pageBtns.forEach(btn => {
+            if (!btn.disabled && !btn.classList.contains('active')) {
+                btn.addEventListener('click', function() {
+                    // Here you would typically load the new page
+                    console.log('Page:', this.textContent);
+                    pageBtns.forEach(b => b.classList.remove('active'));
+                    if (this.textContent !== 'Previous' && this.textContent !== 'Next') {
+                        this.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
